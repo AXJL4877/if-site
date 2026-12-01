@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>IF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Design tokens, measured from IF_ui.ai (1920 x 1080 artboard) */
+    --page: #ffffff;
+    --bar: #000000;
+    --bar-ink: #ffffff;
+    --ink: #333333;
+    --accent: #57a2ff;
+    --hover: #f1f3f6;
+    --u: clamp(0.7px, calc(100vw / 1400), 1.3px);   /* 1 design pixel */
+    --bar-h: 60px;
+    --font: "Outfit", "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    color-scheme: light;
+  }
+  html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top, 0px);
+    background: var(--bar);
+    z-index: 10;
+  }
+
+  /* ---------- Header ---------- */
+  .bar {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 11;
+    height: var(--bar-h);
+    flex: none;
+    display: flex;
+    align-items: center;
+    padding: 0 clamp(20px, 3vw, 48px);
+    background: var(--bar);
+    color: var(--bar-ink);
+  }
+  .mark {
+    font-weight: 500;
+    font-size: 26px;
+    letter-spacing: 0.02em;
+    color: inherit;
+    text-decoration: none;
+    line-height: 1;
+  }
+
+  /* ---------- Views ---------- */
+  main { flex: 1; position: relative; display: flex; }
+  .view { flex: 1; display: flex; align-items: center; justify-content: center; }
+  .view[hidden] { display: none; }
+  .view.enter { animation: viewIn 260ms ease both; }
+  @keyframes viewIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* ---------- Menu (two levels) ---------- */
+  .menu {
+    position: relative;
+    width: calc(411.9 * var(--u));
+    height: calc(431.4 * var(--u));
+    flex: none;
+  }
+  .panel {
+    position: absolute;
+    background: #fff;
+    border-radius: calc(14.06 * var(--u));
+    box-shadow:
+      0 calc(1.5 * var(--u)) calc(5 * var(--u)) rgba(0, 0, 0, 0.06),
+      0 calc(4 * var(--u)) calc(20 * var(--u)) rgba(0, 0, 0, 0.10);
+  }
+  .panel ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: calc(8.4 * var(--u)); }
+
+  .l1 {
+    left: 0; top: 0;
+    width: calc(211.4 * var(--u));
+    padding: calc(11 * var(--u));
+  }
+  .l2 {
+    left: calc(200.5 * var(--u));
+    top: calc(61 * var(--u));
+    width: calc(211.4 * var(--u));
+    padding: calc(14.4 * var(--u)) calc(11 * var(--u));
+    height: calc((28.8 + 50 * var(--n, 7) - 8.4) * var(--u));
+    z-index: 2;
+    transform-origin: left top;
+    transition: top 240ms cubic-bezier(.3, .7, .2, 1), height 240ms cubic-bezier(.3, .7, .2, 1);
+  }
+  .l2.pop { animation: pop 200ms cubic-bezier(.2, .8, .2, 1) both; }
+  .l2[hidden] { display: none; }
+  @keyframes pop {
+    from { opacity: 0; transform: translateX(calc(-8 * var(--u))) scale(.985); }
+    to   { opacity: 1; transform: none; }
+  }
+  .l2 ul { animation: swap 180ms ease both; }
+  @keyframes swap { from { opacity: 0; } to { opacity: 1; } }
+
+  .item {
+    appearance: none;
+    border: 0;
+    margin: 0;
+    width: 100%;
+    height: calc(41.6 * var(--u));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: transparent;
+    color: var(--ink);
+    font: 300 calc(24.4 * var(--u)) / 1 var(--font);
+    letter-spacing: -0.005em;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    border-radius: calc(7.1 * var(--u));
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  .l1 .item { padding: 0 calc(21 * var(--u)) 0 calc(14.3 * var(--u)); }
+  .l2 .item { padding: 0 calc(11 * var(--u)) 0 calc(15 * var(--u)); }
+  .l2 .item:hover, .l2 .item:focus-visible { background: var(--hover); }
+  .l1 .item[aria-expanded="true"] { background: var(--accent); color: #fff; }
+  .l1 .item:not([aria-expanded="true"]):hover { background: var(--hover); }
+  .item:focus-visible { outline: calc(2 * var(--u)) solid var(--accent); outline-offset: calc(1 * var(--u)); }
+  .l1 .item[aria-expanded="true"]:focus-visible { outline-color: #1b6fe0; }
+  .item.soon { color: #9aa0a8; cursor: default; }
+  .item.soon:hover { background: transparent; }
+
+  .chev { width: calc(8 * var(--u)); height: calc(14 * var(--u)); flex: none; opacity: 0; transition: opacity 120ms ease; }
+  .item[aria-expanded="true"] .chev { opacity: 1; }
+  .chev path { fill: none; stroke: #fff; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- Video view ---------- */
+  .view-video {
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px 20px 24px;
+  }
+  .back {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    position: absolute; top: 20px; left: clamp(16px, 3vw, 48px);
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 12px 8px 8px; border-radius: 8px;
+    font: 400 17px/1 var(--font); color: var(--ink);
+    transition: background-color 120ms ease;
+  }
+  .back:hover { background: var(--hover); }
+  .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .back svg { width: 9px; height: 16px; }
+  .back path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  .frame {
+    height: min(calc(100dvh - var(--bar-h) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 96px), 960px);
+    aspect-ratio: 9 / 16;
+    max-width: 100%;
+    background: #000;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0,0,0,.06), 0 6px 28px rgba(0,0,0,.12);
+  }
+  .frame video { width: 100%; height: 100%; display: block; object-fit: contain; background: #000; }
+  .crumb { font: 300 18px/1 var(--font); color: var(--ink); min-height: 18px; }
+  .crumb b { font-weight: 500; }
+
+  @media (max-width: 640px) {
+    .back { position: static; align-self: flex-start; }
+    .view-video { justify-content: flex-start; }
+    .frame { height: min(calc(100dvh - var(--bar-h) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 150px), 960px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  }
+</style>
+</head>
+<body>
+  <header class="bar"><a class="mark" href="./" aria-label="IF home">IF</a></header>
+
+  <main>
+    <section class="view" id="menuView" aria-label="Menu">
+      <div class="menu" id="menu">
+        <nav class="panel l1" aria-label="IF">
+          <ul id="l1" role="menu"></ul>
+        </nav>
+        <div class="panel l2" id="l2" hidden>
+          <ul id="l2list" role="menu"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="view view-video" id="videoView" aria-label="Video" hidden>
+      <button class="back" id="back" type="button">
+        <svg viewBox="0 0 9 16" aria-hidden="true"><path d="M7.5 1.5 1.5 8l6 6.5"/></svg>
+        Back
+      </button>
+      <div class="frame">
+        <video id="player" controls playsinline preload="auto" poster="poster.jpg"></video>
+      </div>
+      <div class="crumb" id="crumb"></div>
+    </section>
+  </main>
+
+<script>
+(function () {
+  var MENU = [
+    { label: "IF Strategy", children: null },
+    { label: "IF Visual", children: ["CapCut World", "Dreamning", "Dola work", "SeedAudio 1.5", "CapCut Social", "Wonder Studio", "ByteDance"] },
+    { label: "IF Creative", children: null },
+    { label: "IF Tech", children: null },
+    { label: "IF AIGC", children: null }
+  ];
+  var VIDEO_SRC = "video.mp4";
+
+  var CHEV = '<svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg>';
+  var l1 = document.getElementById("l1");
+  var l2 = document.getElementById("l2");
+  var l2list = document.getElementById("l2list");
+  var menuView = document.getElementById("menuView");
+  var videoView = document.getElementById("videoView");
+  var player = document.getElementById("player");
+  var crumb = document.getElementById("crumb");
+  var active = -1;
+  var lastTrigger = null;
+
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+
+  // First level
+  MENU.forEach(function (m, i) {
+    var li = el("li"); li.setAttribute("role", "none");
+    var b = el("button", "item", "<span></span>" + CHEV);
+    b.firstChild.textContent = m.label;
+    b.type = "button";
+    b.setAttribute("role", "menuitem");
+    b.setAttribute("aria-haspopup", "true");
+    b.setAttribute("aria-expanded", "false");
+    b.dataset.i = i;
+    b.addEventListener("click", function () { select(i); });
+    b.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") select(i); });
+    b.addEventListener("keydown", function (e) {
+      var n = MENU.length, t = null;
+      if (e.key === "ArrowDown") t = (i + 1) % n;
+      else if (e.key === "ArrowUp") t = (i - 1 + n) % n;
+      else if (e.key === "ArrowRight") { select(i); focusFirstChild(); e.preventDefault(); return; }
+      else if (e.key === "Escape") { collapse(); return; }
+      if (t != null) { e.preventDefault(); l1.querySelectorAll(".item")[t].focus(); select(t); }
+    });
+    li.appendChild(b); l1.appendChild(li);
+  });
+
+  function focusFirstChild() { var f = l2list.querySelector(".item:not(.soon)"); if (f) f.focus(); }
+
+  function select(i) {
+    if (i === active) return;
+    var first = active < 0;
+    active = i;
+    l1.querySelectorAll(".item").forEach(function (b, k) { b.setAttribute("aria-expanded", k === i ? "true" : "false"); });
+    var m = MENU[i];
+    var kids = m.children || [null];
+    l2list.innerHTML = "";
+    kids.forEach(function (name) {
+      var li = el("li"); li.setAttribute("role", "none");
+      var b = el("button", "item" + (name ? "" : " soon"), "<span></span>");
+      b.type = "button"; b.setAttribute("role", "menuitem");
+      b.firstChild.textContent = name || "Coming soon";
+      if (name) {
+        b.addEventListener("click", function () { lastTrigger = b; play(m.label, name); });
+        b.addEventListener("keydown", function (e) {
+          var items = Array.prototype.slice.call(l2list.querySelectorAll(".item:not(.soon)"));
+          var k = items.indexOf(b);
+          if (e.key === "ArrowDown") { e.preventDefault(); items[(k + 1) % items.length].focus(); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); items[(k - 1 + items.length) % items.length].focus(); }
+          else if (e.key === "ArrowLeft" || e.key === "Escape") { e.preventDefault(); l1.querySelectorAll(".item")[active].focus(); }
+        });
+      } else { b.setAttribute("aria-disabled", "true"); b.tabIndex = -1; }
+      li.appendChild(b); l2list.appendChild(li);
+    });
+    l2.style.setProperty("--n", kids.length);
+    if (first) {
+      l2.style.transition = "none";
+      l2.style.top = "calc((11 + 50 * " + i + ") * var(--u))";
+      l2.hidden = false;
+      l2.classList.remove("pop"); void l2.offsetWidth; l2.classList.add("pop");
+      requestAnimationFrame(function () { l2.style.transition = ""; });
+    } else {
+      l2.style.top = "calc((11 + 50 * " + i + ") * var(--u))";
+      l2list.style.animation = "none"; void l2list.offsetWidth; l2list.style.animation = "";
+    }
+  }
+
+  function collapse() {
+    active = -1;
+    l2.hidden = true; l2.classList.remove("pop");
+    l1.querySelectorAll(".item").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
+  }
+
+  // Click on blank page area closes the second level
+  menuView.addEventListener("click", function (e) { if (!e.target.closest(".panel")) collapse(); });
+
+  // ---------- Video ----------
+  var triedBlob = false;
+  function dataToBlobUrl(uri) {
+    var parts = uri.split(","), mime = parts[0].match(/:(.*?);/)[1], bin = atob(parts[1]);
+    var buf = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([buf], { type: mime }));
+  }
+  player.addEventListener("error", function () {
+    if (triedBlob || VIDEO_SRC.indexOf("data:") !== 0) return;
+    triedBlob = true;
+    try { player.src = dataToBlobUrl(VIDEO_SRC); player.load(); player.play().catch(function () {}); } catch (e) {}
+  });
+  player.src = VIDEO_SRC;
+
+  function show(view) {
+    menuView.hidden = view !== "menu";
+    videoView.hidden = view !== "video";
+    var v = view === "menu" ? menuView : videoView;
+    v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter");
+  }
+
+  function play(group, name) {
+    crumb.innerHTML = "";
+    var g = document.createElement("span"); g.textContent = group + " / ";
+    var n = document.createElement("b"); n.textContent = name;
+    crumb.appendChild(g); crumb.appendChild(n);
+    show("video");
+    history.pushState({ v: 1 }, "", "#play");
+    try { player.currentTime = 0; } catch (e) {}
+    var p = player.play();
+    if (p && p.catch) p.catch(function () { /* autoplay blocked: controls stay available */ });
+  }
+
+  function back() {
+    player.pause();
+    show("menu");
+    if (lastTrigger && document.body.contains(lastTrigger)) lastTrigger.focus({ preventScroll: true });
+  }
+
+  document.getElementById("back").addEventListener("click", function () {
+    if (location.hash === "#play") history.back(); else back();
+  });
+  window.addEventListener("hashchange", function () { if (location.hash !== "#play" && !videoView.hidden) back(); });
+  window.addEventListener("popstate", function () { if (location.hash !== "#play" && !videoView.hidden) back(); });
+  if (location.hash === "#play") history.replaceState(null, "", location.pathname + location.search);
+})();
+</script>
+</body>
+</html>
